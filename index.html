@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERICA 수강도우미 챗봇</title>
+<style>
+  :root{--navy:#071a3d;--blue:#1769ff;--cyan:#22d3ee;--text:#172033;--muted:#667085;--line:#e7eaf0}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,"Noto Sans KR",sans-serif;background:#f5f7fb;color:var(--text)}
+  .demo{min-height:100vh;padding:56px 24px;background:linear-gradient(135deg,#f7f9fd,#edf4ff)}
+  .demo-inner{max-width:1000px;margin:auto}.demo h1{margin:0 0 12px}.demo p{color:var(--muted)}
+  #display-ai-widget{position:fixed;right:24px;bottom:24px;z-index:99999;font-family:Arial,"Noto Sans KR",sans-serif}
+  #display-ai-launcher{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:8px 15px 8px 8px;background:var(--navy);color:#fff;cursor:pointer;box-shadow:0 12px 34px rgba(5,20,50,.28);font-size:15px;font-weight:700}
+  #display-ai-launcher img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 38%;border:2px solid rgba(255,255,255,.92);background:#071a3d}
+  #display-ai-panel{display:none;position:absolute;right:0;bottom:70px;width:min(360px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 55px rgba(5,20,50,.24)}
+  #display-ai-panel.open{display:block}
+  .ai-hero{height:125px;background:var(--navy);overflow:hidden;position:relative}.ai-hero img{width:100%;height:100%;object-fit:cover}.ai-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,26,61,.25),rgba(7,26,61,.02))}
+  .ai-close{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.48);color:#fff;font-size:23px;cursor:pointer}
+  .ai-body{padding:20px}.ai-body h2{font-size:21px;margin:0 0 7px}.ai-tag{font-size:14px;color:var(--blue);font-weight:700;margin-bottom:12px}.ai-body p{font-size:14px;line-height:1.65;margin:0 0 18px;color:#475467}
+  .ai-link{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}.ai-link:hover{filter:brightness(.95)}
+  .ai-note{font-size:11px!important;color:#98a2b3!important;margin:12px 0 0!important;text-align:center}
+  @media(max-width:520px){#display-ai-widget{right:14px;bottom:14px}#display-ai-launcher{padding-right:10px}#display-ai-launcher span{display:none}#display-ai-launcher img{width:52px;height:52px}.ai-hero{height:110px}}
+
+#display-ai-panel{max-height:calc(100dvh - 105px);overflow:auto}.ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.ai-actions button,.ai-form button{border:1px solid #d5e2ff;background:#edf4ff;color:#071a3d;border-radius:10px;padding:12px;cursor:pointer;font-weight:bold}.ai-result{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.ai-result article{border-bottom:1px solid #e7eaf0;padding:8px 0;white-space:pre-wrap}.ai-form{display:grid;gap:8px;margin:10px 0}.ai-form input:not([type=checkbox]),.ai-form textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;font:inherit}.ai-form label{font-size:13px}.ai-result [hidden]{display:none}
+
+.ai-faq h3{font-size:16px;margin:12px 0 8px}.ai-faq-search{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;margin-bottom:10px}.ai-faq details{border:1px solid #dce5f3;border-radius:10px;margin:7px 0;overflow:hidden}.ai-faq summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:12px;background:#edf4ff;font-weight:700;color:#071a3d}.ai-faq summary::-webkit-details-marker{display:none}.ai-faq summary::after{content:'+';font-size:18px;flex-shrink:0}.ai-faq details[open] summary::after{content:'−'}.ai-faq-answer{padding:12px;white-space:pre-wrap;color:#475467}.ai-faq-help{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.ai-faq-help button{width:100%;padding:11px;border:1px solid #d5e2ff;border-radius:10px;background:#edf4ff;color:#071a3d;font-weight:700;cursor:pointer}.ai-faq summary:focus-visible,.ai-faq button:focus-visible,.ai-faq-search:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+</style>
+</head>
+<body>
+<div class="demo"><div class="demo-inner"><h1>한양대 ERICA 사회교육원</h1><p>오른쪽 아래의 수강도우미 버튼을 눌러보세요.</p></div></div>
+
+<div id="display-ai-widget">
+  <div id="display-ai-panel" role="dialog" aria-label="ERICA 수강도우미 안내">
+    <div class="ai-hero">
+      <img src="display-ai-banner.png" alt="ERICA 수강도우미 대표 이미지">
+      <button class="ai-close" id="display-ai-close" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="ai-body">
+      <h2>ERICA 수강도우미</h2>
+      <div class="ai-tag">수강 관련 궁금증을 AI에게 물어보세요.</div>
+      <p>교육과정, 수강대상, 학습내용 등 궁금한 사항을 AI 수강도우미에게 질문해 보세요.</p>
+      <a class="ai-link" href="https://buly.kr/58VQrWP" target="_blank" rel="noopener noreferrer">수강도우미에게 질문하기 →</a>
+      <div class="ai-actions"><button type="button" data-action="courses">교육과정 안내</button><button type="button" data-action="faq">자주 묻는 질문</button><button type="button" data-action="consult">수강 상담 신청</button><button type="button" data-action="log">질문 남기기</button></div><div id="ai-result" class="ai-result" aria-live="polite"></div><p class="ai-note">AI 답변은 참고용입니다. 정확한 모집 일정과 수강료는 사회교육원 공식 안내를 확인해 주세요.</p>
+    </div>
+  </div>
+  <button id="display-ai-launcher" type="button" aria-expanded="false" aria-controls="display-ai-panel">
+    <img src="display-ai-icon.png" alt="수강도우미 아이콘">
+    <span>수강도우미</span>
+  </button>
+</div>
+
+<script>
+(function(){
+  const launcher=document.getElementById('display-ai-launcher');
+  const panel=document.getElementById('display-ai-panel');
+  const close=document.getElementById('display-ai-close');
+  const API='https://script.google.com/macros/s/AKfycbymRgWksJAB8F_WDGv0AyM0DWCMenW8qCTxvKzYz0BaqBv9PhbjG15E53YFhu7PYa2dww/exec';
+  const result=document.getElementById('ai-result');
+  let requestId=0;
+  async function request(action,data){
+    const response=await fetch(data?API:API+'?action='+encodeURIComponent(action),data?{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...data})}:{});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const json=await response.json();if(!json.success)throw Error(json.message||'요청 실패');return json;
+  }
+  // FAQ 아코디언 및 키워드 검색
+  function showFAQ(rows){
+    const section=document.createElement('section');
+    section.className='ai-faq';
+    section.innerHTML='<h3>자주 묻는 질문</h3><input class="ai-faq-search" type="search" aria-label="FAQ 검색" placeholder="궁금한 내용을 검색하세요"><div class="ai-faq-list"></div><div class="ai-faq-help"><p>원하는 답변을 찾지 못하셨나요?</p><button type="button">수강 상담 신청하기 →</button></div>';
+    result.replaceChildren(section);
+    const search=section.querySelector('input');
+    const list=section.querySelector('.ai-faq-list');
+    function render(){
+      const query=search.value.trim().toLowerCase();
+      const matches=rows.filter(row=>String(row['질문']||'').trim() && [row['질문'],row['답변'],row['키워드']].map(v=>String(v||'')).join(' ').toLowerCase().includes(query));
+      list.replaceChildren();
+      if(!matches.length){list.textContent=query?'검색 결과가 없습니다.':'등록된 질문이 없습니다.';return;}
+      matches.forEach((row,i)=>{
+        const item=document.createElement('details');
+        const question=document.createElement('summary');
+        question.textContent='Q. '+row['질문'];
+        const answer=document.createElement('div');
+        answer.className='ai-faq-answer';
+        answer.textContent='A. '+String(row['답변']||'답변 준비 중입니다.');
+        item.append(question,answer);
+        item.addEventListener('toggle',()=>{if(item.open)list.querySelectorAll('details[open]').forEach(other=>{if(other!==item)other.open=false;});});
+        list.append(item);
+        if(i===0)item.open=true;
+      });
+    }
+    search.addEventListener('input',render);
+    section.querySelector('button').addEventListener('click',()=>{++requestId;showForm('consult');});
+    render();
+  }
+  function showForm(action){
+    const consult=action==='consult';
+    result.innerHTML=consult?`<form class="ai-form"><strong>상담 신청 (실습용)</strong><label>이름 (가명)<input name="name" required maxlength="50"></label><label>연락처 (가상 번호)<input name="phone" type="tel" required maxlength="30"></label><label>희망 과정<input name="course" required maxlength="100"></label><label><input name="consent" type="checkbox" required> 실습용 입력값을 구글시트에 저장하는 데 동의합니다.</label><button>상담 신청 테스트</button></form>`:`<form class="ai-form"><strong>질문 기록 (AI 답변 기능 아님)</strong><label>질문<textarea name="question" required maxlength="1000"></textarea></label><label><input name="consent" type="checkbox" required> 질문이 구글시트에 저장되는 데 동의합니다. 개인정보는 입력하지 마세요.</label><button>질문 저장</button></form>`;
+    const form=result.querySelector('form');
+    form.addEventListener('submit',async e=>{e.preventDefault();const id=++requestId;const button=form.querySelector('button');button.disabled=true;const data=Object.fromEntries(new FormData(form));data.consent=form.elements.consent.checked;if(!consult)data.type='웹 질문 기록';try{const json=await request(action,data);if(id===requestId)result.textContent=json.message;}catch(err){if(id===requestId){button.disabled=false;const msg=document.createElement('p');msg.textContent='저장 결과를 확인할 수 없습니다. 시트를 확인한 후 다시 시도하세요. '+err.message;form.append(msg);}}});
+  }
+  panel.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',async()=>{const action=button.dataset.action;const id=++requestId;if(action==='consult'||action==='log'){showForm(action);return;}result.textContent='불러오는 중…';try{const json=await request(action);if(id!==requestId)return;if(action==='faq'){showFAQ(json.data);return;}result.replaceChildren();if(!json.data.length)result.textContent='등록된 정보가 없습니다.';for(const row of json.data){const article=document.createElement('article');article.textContent=Object.entries(row).map(([k,v])=>k+': '+v).join('\n');result.append(article);}}catch(err){if(id===requestId)result.textContent='조회 실패: '+err.message+' (웹 앱 접근 권한을 확인하세요.)';}}));
+  function setOpen(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));}
+  launcher.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
+  close.addEventListener('click',()=>setOpen(false));
+  document.addEventListener('keydown',(e)=>{if(e.key==='Escape')setOpen(false);});
+})();
+</script>
+</body>
+</html>
